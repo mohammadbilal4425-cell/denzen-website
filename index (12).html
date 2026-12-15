@@ -323,11 +323,19 @@ html:not(.has3d) .stage__foot,html:not(.has3d) .stage__bar{display:none}
   .beat,.btn,.fab{transition:none}
 }
 </style>
-<!-- LEAD TRACKING: WhatsApp button (ya call number) par click hote hi Google Tag Manager ko "whatsapp_click" (ya "phone_click") event jata hai. Is hisse ko haath na lagayen. -->
+<!-- LEAD TRACKING: WhatsApp button (ya call number) par click hote hi Google Tag Manager ko "whatsapp_click" (ya "phone_click") event jata hai. WhatsApp button ke har click par Google Ads ki "Contact" conversion (AW-16701229594) bhi bheji jati hai. Is hisse ko haath na lagayen. -->
 <script>
 (function(){
   var w=window,d=document,last={};
   w.dataLayer=w.dataLayer||[];
+  /* Google Ads: Event snippet for "Contact" conversion (Google Ads ki email wala code). Page khulne par nahi, sirf WhatsApp button ke click par chalta hai. */
+  var ADS_CONTACT='AW-16701229594/-zLPCMCRsswdEJqU4ps-';
+  function adsConversion(){
+    try{
+      var g=typeof w.gtag==='function'?w.gtag:function(){w.dataLayer.push(arguments)};
+      g('event','conversion',{'send_to':ADS_CONTACT});
+    }catch(err){}
+  }
   function link(t){
     while(t&&t!==d){
       if(t.nodeType===1&&String(t.tagName).toLowerCase()==='a'&&t.getAttribute('href'))return t;
@@ -354,6 +362,7 @@ html:not(.has3d) .stage__foot,html:not(.has3d) .stage__bar{display:none}
     if(last[name]&&now-last[name]<1000)return; /* double-tap ek hi baar ginay */
     last[name]=now;
     w.dataLayer.push({event:name,button_location:where(a),link_url:h.split('?')[0]});
+    if(name==='whatsapp_click')adsConversion();
   }
   d.addEventListener('click',track,true);
   d.addEventListener('auxclick',track,true);
